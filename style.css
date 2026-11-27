@@ -7,6 +7,7 @@
   --black2: #181C26;
   --blue: #2563EB;
   --blue-light: #3B82F6;
+  --orange: #F97316;
   --blue-dim: rgba(37,99,235,0.12);
   --white: #F8FAFC;
   --gray: #64748B;
@@ -72,6 +73,20 @@ nav {
   transition: background var(--transition);
 }
 .nav-cta:hover { background: var(--blue-light); color: #fff; }
+
+/* Phone number in nav */
+.nav-phone {
+  margin-left: 20px;
+  display: flex;
+  align-items: center;
+}
+.nav-phone a {
+  font-size: 22px; font-weight: 800; color: var(--orange);
+  letter-spacing: 0.01em; white-space: nowrap;
+  transition: color var(--transition);
+  text-decoration: none;
+}
+.nav-phone a:hover { color: var(--white); }
 
 .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
 .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: var(--transition); }
@@ -477,6 +492,7 @@ footer ul a:hover { color: var(--white); }
 @media (max-width: 640px) {
   nav { padding: 0 4%; }
   .nav-links, .nav-cta { display: none; }
+  .nav-phone { display: none; }
   .hamburger { display: flex; }
   .nav-links.open {
     display: flex; flex-direction: column;

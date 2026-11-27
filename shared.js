@@ -8,6 +8,7 @@ function getNav(activePage, basePath) {
     { href: 'structured-cabling.html', label: 'Structured Cabling', id: 'cabling' },
     { href: 'service-areas.html', label: 'Service Areas', id: 'areas' },
     { href: 'contact.html', label: 'Contact', id: 'contact' },
+    { href: 'blog.html', label: 'Blog', id: 'blog', root: true },
   ];
   // Build correct relative hrefs depending on where the page lives
   const pagesPrefix = basePath === '' ? 'pages/' : '';
@@ -19,10 +20,14 @@ function getNav(activePage, basePath) {
       <img src="${basePath}images/logo.png" alt="SDA Integrations" class="logo-img">
     </a>
     <div class="nav-links" id="navLinks">
-      ${pages.map(p=>`
-        <a href="${pagesPrefix}${p.href}" class="${p.id===activePage?'active':''}">${p.label}</a>
-      `).join('')}
+      ${pages.map(p=>{
+        const href = p.root ? basePath + p.href : pagesPrefix + p.href;
+        return `<a href="${href}" class="${p.id===activePage?'active':''}">${p.label}</a>`;
+      }).join('\n      ')}
       <a href="${pagesPrefix}contact.html" class="nav-cta">Free Quote</a>
+    </div>
+    <div class="nav-phone">
+      <a href="tel:8182841945">📞 (818) 284-1945</a>
     </div>
     <div class="hamburger" onclick="toggleMenu()" aria-label="Menu">
       <span></span><span></span><span></span>
@@ -52,6 +57,7 @@ function getFooter(basePath) {
           <li><a href="${pagesPrefix}structured-cabling.html">Structured Cabling</a></li>
           <li><a href="${pagesPrefix}structured-cabling.html">Wi-Fi Networks</a></li>
           <li><a href="${pagesPrefix}structured-cabling.html">Computer Networks</a></li>
+          <li><a href="${basePath}blog.html">Blog</a></li>
         </ul>
       </div>
       <div>
