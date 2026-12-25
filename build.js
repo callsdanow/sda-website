@@ -108,7 +108,7 @@ function generatePostHtml(slug, meta, bodyHtml) {
   const excerpt     = meta.excerpt || '';
   const cover       = meta.cover   || '';
   const displayDate = formatDate(dateStr);
-  const canonicalUrl = `${BASE_URL}/blog/${slug}.html`;
+  const canonicalUrl = `${BASE_URL}/blog/${slug}`;
 
   const coverHtml = cover
     ? `<img src="${cover}" alt="${title}" class="post-cover-image" loading="lazy">`
@@ -118,6 +118,7 @@ function generatePostHtml(slug, meta, bodyHtml) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <base href="/blog/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${title} | SDA Integrations</title>
   <meta name="description" content="${excerpt}">
@@ -180,7 +181,7 @@ function generatePostHtml(slug, meta, bodyHtml) {
 </div>
 
 <div class="post-content">
-  <a href="../blog.html" class="post-back">← Back to Blog</a>
+  <a href="../blog" class="post-back">← Back to Blog</a>
   ${coverHtml}
   ${bodyHtml}
 
@@ -188,7 +189,7 @@ function generatePostHtml(slug, meta, bodyHtml) {
     <h3 style="margin-top:0;">Have a project in mind?</h3>
     <p>SDA Integrations is a licensed low-voltage contractor (C-7 CSLB) based in Valley Glen, CA. Free on-site assessments, no obligation.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
-      <a href="../pages/contact.html" class="btn-primary">Get Free Quote →</a>
+      <a href="../pages/contact" class="btn-primary">Get Free Quote →</a>
       <a href="tel:8182841945" class="btn-secondary">📞 (818) 284-1945</a>
     </div>
   </div>
@@ -216,7 +217,7 @@ function generateBlogIndex(posts) {
           : `<div class="post-cover-placeholder">📡</div>`;
         return `
       <div class="post-card">
-        <a href="blog/${p.slug}.html" style="text-decoration:none;display:block;">
+        <a href="blog/${p.slug}" style="text-decoration:none;display:block;">
           ${coverHtml}
           <div class="post-body">
             <p class="post-date">${formatDate(p.date)}</p>
@@ -232,15 +233,16 @@ function generateBlogIndex(posts) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blog — Security Systems Tips & Guides | SDA Integrations</title>
   <meta name="description" content="Expert guides on CCTV installation, access control, structured cabling, and commercial security systems from SDA Integrations — Los Angeles low-voltage contractor.">
   <link rel="icon" type="image/png" href="images/favicon-32.png">
-  <link rel="canonical" href="${BASE_URL}/blog.html">
+  <link rel="canonical" href="${BASE_URL}/blog">
   <meta property="og:title" content="Blog — Security Systems Tips & Guides | SDA Integrations">
   <meta property="og:description" content="Expert guides on CCTV, access control, and low-voltage systems from SDA Integrations, Los Angeles.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="${BASE_URL}/blog.html">
+  <meta property="og:url" content="${BASE_URL}/blog">
   <link rel="stylesheet" href="style.css">
   <style>
     .blog-hero { padding: 140px 5% 80px; border-bottom: 1px solid var(--gray-border); }
@@ -281,7 +283,7 @@ function generateBlogIndex(posts) {
     <h2>Need help with your security system?</h2>
     <p>Free on-site assessment · C-7 Licensed · Greater Los Angeles</p>
   </div>
-  <a href="pages/contact.html" class="btn-white">Get Free Quote →</a>
+  <a href="pages/contact" class="btn-white">Get Free Quote →</a>
 </div>
 
 <div id="footer-inject"></div>
@@ -300,12 +302,12 @@ function generateBlogIndex(posts) {
 function generateSitemap(posts) {
   const staticPages = [
     { url: '/',                              priority: '1.0', freq: 'monthly' },
-    { url: '/pages/cctv.html',               priority: '0.9', freq: 'monthly' },
-    { url: '/pages/access-control.html',     priority: '0.9', freq: 'monthly' },
-    { url: '/pages/structured-cabling.html', priority: '0.9', freq: 'monthly' },
-    { url: '/pages/service-areas.html',      priority: '0.8', freq: 'monthly' },
-    { url: '/pages/contact.html',            priority: '0.7', freq: 'yearly'  },
-    { url: '/blog.html',                     priority: '0.8', freq: 'weekly'  },
+    { url: '/pages/cctv',               priority: '0.9', freq: 'monthly' },
+    { url: '/pages/access-control',     priority: '0.9', freq: 'monthly' },
+    { url: '/pages/structured-cabling', priority: '0.9', freq: 'monthly' },
+    { url: '/pages/service-areas',      priority: '0.8', freq: 'monthly' },
+    { url: '/pages/contact',            priority: '0.7', freq: 'yearly'  },
+    { url: '/blog',                     priority: '0.8', freq: 'weekly'  },
   ];
 
   const staticXml = staticPages.map(p => `
@@ -318,7 +320,7 @@ function generateSitemap(posts) {
 
   const postXml = posts.map(p => `
   <url>
-    <loc>${BASE_URL}/blog/${p.slug}.html</loc>
+    <loc>${BASE_URL}/blog/${p.slug}</loc>
     <lastmod>${p.date || TODAY}</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
@@ -329,6 +331,24 @@ function generateSitemap(posts) {
 ${staticXml}
 ${postXml}
 </urlset>`;
+}
+
+// ─── Generate _redirects (301: .html → clean URL) ───────────────────────────
+
+function generateRedirects(posts) {
+  const pages = [
+    'blog',
+    'pages/cctv',
+    'pages/access-control',
+    'pages/structured-cabling',
+    'pages/service-areas',
+    'pages/contact',
+    ...posts.map(p => `blog/${p.slug}`),
+  ];
+
+  // "301!" forces the redirect even though the .html file exists
+  const rules = pages.map(p => `/${p}.html  /${p}  301!`);
+  return ['/index.html  /  301!', ...rules].join('\n') + '\n';
 }
 
 // ─── Main ───────────────────────────────────────────────────────────────────
@@ -378,6 +398,10 @@ function build() {
   const sitemap = generateSitemap(posts);
   fs.writeFileSync(path.join(SITE_ROOT, 'sitemap.xml'), sitemap, 'utf8');
   console.log('   ✓ sitemap.xml');
+
+  // Write _redirects
+  fs.writeFileSync(path.join(SITE_ROOT, '_redirects'), generateRedirects(posts), 'utf8');
+  console.log('   ✓ _redirects');
 
   console.log(`🚀 Build complete — ${posts.length} post(s) published.`);
 }

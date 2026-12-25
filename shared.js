@@ -3,16 +3,16 @@
 function getNav(activePage, basePath) {
   basePath = basePath || '';
   const pages = [
-    { href: 'cctv.html', label: 'CCTV', id: 'cctv' },
-    { href: 'access-control.html', label: 'Access Control', id: 'access' },
-    { href: 'structured-cabling.html', label: 'Structured Cabling', id: 'cabling' },
-    { href: 'service-areas.html', label: 'Service Areas', id: 'areas' },
-    { href: 'contact.html', label: 'Contact', id: 'contact' },
-    { href: 'blog.html', label: 'Blog', id: 'blog', root: true },
+    { href: 'cctv', label: 'CCTV', id: 'cctv' },
+    { href: 'access-control', label: 'Access Control', id: 'access' },
+    { href: 'structured-cabling', label: 'Structured Cabling', id: 'cabling' },
+    { href: 'service-areas', label: 'Service Areas', id: 'areas' },
+    { href: 'contact', label: 'Contact', id: 'contact' },
+    { href: 'blog', label: 'Blog', id: 'blog', root: true },
   ];
   // Build correct relative hrefs depending on where the page lives
   const pagesPrefix = basePath === '' ? 'pages/' : '';
-  const homeHref = basePath === '' ? 'index.html' : '../index.html';
+  const homeHref = basePath === '' ? './' : '../';
 
   return `
   <nav>
@@ -24,7 +24,7 @@ function getNav(activePage, basePath) {
         const href = p.root ? basePath + p.href : pagesPrefix + p.href;
         return `<a href="${href}" class="${p.id===activePage?'active':''}">${p.label}</a>`;
       }).join('\n      ')}
-      <a href="${pagesPrefix}contact.html" class="nav-cta">Free Quote</a>
+      <a href="${pagesPrefix}contact" class="nav-cta">Free Quote</a>
     </div>
     <div class="nav-phone">
       <a href="tel:8182841945">📞 (818) 284-1945</a>
@@ -52,22 +52,22 @@ function getFooter(basePath) {
       <div>
         <h4>Services</h4>
         <ul>
-          <li><a href="${pagesPrefix}cctv.html">CCTV Installation</a></li>
-          <li><a href="${pagesPrefix}access-control.html">Access Control</a></li>
-          <li><a href="${pagesPrefix}structured-cabling.html">Structured Cabling</a></li>
-          <li><a href="${pagesPrefix}structured-cabling.html">Wi-Fi Networks</a></li>
-          <li><a href="${pagesPrefix}structured-cabling.html">Computer Networks</a></li>
-          <li><a href="${basePath}blog.html">Blog</a></li>
+          <li><a href="${pagesPrefix}cctv">CCTV Installation</a></li>
+          <li><a href="${pagesPrefix}access-control">Access Control</a></li>
+          <li><a href="${pagesPrefix}structured-cabling">Structured Cabling</a></li>
+          <li><a href="${pagesPrefix}structured-cabling">Wi-Fi Networks</a></li>
+          <li><a href="${pagesPrefix}structured-cabling">Computer Networks</a></li>
+          <li><a href="${basePath}blog">Blog</a></li>
         </ul>
       </div>
       <div>
         <h4>Areas</h4>
         <ul>
-          <li><a href="${pagesPrefix}service-areas.html">Los Angeles</a></li>
-          <li><a href="${pagesPrefix}service-areas.html">San Fernando Valley</a></li>
-          <li><a href="${pagesPrefix}service-areas.html">Burbank &amp; Glendale</a></li>
-          <li><a href="${pagesPrefix}service-areas.html">Pasadena</a></li>
-          <li><a href="${pagesPrefix}service-areas.html">Orange County</a></li>
+          <li><a href="${pagesPrefix}service-areas">Los Angeles</a></li>
+          <li><a href="${pagesPrefix}service-areas">San Fernando Valley</a></li>
+          <li><a href="${pagesPrefix}service-areas">Burbank &amp; Glendale</a></li>
+          <li><a href="${pagesPrefix}service-areas">Pasadena</a></li>
+          <li><a href="${pagesPrefix}service-areas">Orange County</a></li>
         </ul>
       </div>
       <div>
@@ -75,13 +75,13 @@ function getFooter(basePath) {
         <ul>
           <li><a href="tel:8182841945">📞 (818) 284-1945</a></li>
           <li><a href="mailto:info@sdaintegrations.com">✉ info@sdaintegrations.com</a></li>
-          <li><a href="${pagesPrefix}service-areas.html">📍 Valley Glen, CA 91401</a></li>
-          <li><a href="${pagesPrefix}contact.html">Get Free Quote →</a></li>
+          <li><a href="${pagesPrefix}service-areas">📍 Valley Glen, CA 91401</a></li>
+          <li><a href="${pagesPrefix}contact">Get Free Quote →</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 SDA Integrations LLC. All rights reserved.</span>
+      <span>© 2026 SDA Integrations. All rights reserved.</span>
       <span>Valley Glen, CA · Serving Greater Los Angeles</span>
     </div>
   </footer>`;

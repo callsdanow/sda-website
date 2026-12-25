@@ -39,4 +39,4 @@ We offer free on-site assessments — we walk the property, count the doors, ass
 
 ## Ready to Talk?
 
-SDA Integrations is a licensed low-voltage contractor (C-7 CSLB) based in Valley Glen, serving Burbank, Glendale, and all of Greater Los Angeles. Call us at [(818) 284-1945](tel:8182841945) or [request a free quote online](/pages/contact.html).
+SDA Integrations is a licensed low-voltage contractor (C-7 CSLB) based in Valley Glen, serving Burbank, Glendale, and all of Greater Los Angeles. Call us at [(818) 284-1945](tel:8182841945) or [request a free quote online](/pages/contact).
