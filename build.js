@@ -131,12 +131,12 @@ function slugFromFilename(filename) {
 // ─── Format date for display ────────────────────────────────────────────────
 
 function formatDate(dateStr) {
-  try {
-    const d = new Date(dateStr + 'T12:00:00Z');
-    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  } catch {
-    return dateStr;
-  }
+  // Accepts "2026-12-27" as well as CMS values like "2026-12-27T00:19:00.000-08:00"
+  const str = String(dateStr);
+  const day = str.match(/^\d{4}-\d{2}-\d{2}/);
+  const d = new Date(day ? day[0] + 'T12:00:00Z' : str);
+  if (isNaN(d)) return str;
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
 // ─── Generate individual post HTML ─────────────────────────────────────────
