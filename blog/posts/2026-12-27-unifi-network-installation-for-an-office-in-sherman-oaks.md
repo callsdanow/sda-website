@@ -1,6 +1,7 @@
 ---
 title: UniFi Network Installation for an Office in Sherman Oaks
-date: 2026-12-27T07:28:00.000Z
+date: 2026-12-26T07:28:00.000Z
+cover: /images/blog/img_1907.jpg
 excerpt: See how SDA Integrations upgraded a Sherman Oaks office with UniFi
   Wi-Fi, video doorbells, Protect cameras and a clean network rack.
 ---
