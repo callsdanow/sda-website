@@ -21,43 +21,82 @@ const TODAY       = new Date().toISOString().slice(0, 10);
 
 // ─── Minimal Markdown → HTML converter (no deps) ───────────────────────────
 
-function mdToHtml(md) {
-  let html = md
-    // Headings
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+function inlineMd(text) {
+  const saved = [];
+  const keep = html => `\u0000${saved.push(html) - 1}\u0000`;
+  const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+  let out = text
+    // Inline code
+    .replace(/`([^`]+)`/g, (m, code) => keep(`<code>${code}</code>`))
+    // Images: ![alt](url "title") — must run before links
+    .replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^\n]*?")?\s*\)/g,
+      (m, alt, url) => keep(`<img src="${attr(url)}" alt="${attr(alt)}" loading="lazy">`))
+    // Links: [text](url "title")
+    .replace(/\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^\n]*?")?\s*\)/g,
+      (m, label, url) => `${keep(`<a href="${attr(url)}">`)}${label}${keep('</a>')}`)
+    // Backslash at end of line = line break
+    .replace(/\\\n/g, () => keep('<br>'))
+    // Escaped characters: \[ \* \_ etc.
+    .replace(/\\([\\`*_{}\[\]()#+\-.!>])/g, (m, ch) => keep(ch))
     // Bold + italic
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    // Inline code
-    .replace(/`(.+?)`/g, '<code>$1</code>')
-    // Links
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
-    // Unordered lists (collect consecutive - lines)
-    .replace(/(^- .+\n?)+/gm, match => {
-      const items = match.trim().split('\n').map(l => `<li>${l.replace(/^- /, '')}</li>`).join('\n');
-      return `<ul>\n${items}\n</ul>\n`;
-    })
-    // Ordered lists
-    .replace(/(^\d+\. .+\n?)+/gm, match => {
-      const items = match.trim().split('\n').map(l => `<li>${l.replace(/^\d+\. /, '')}</li>`).join('\n');
-      return `<ol>\n${items}\n</ol>\n`;
-    })
-    // Horizontal rule
-    .replace(/^---$/gm, '<hr>')
-    // Paragraphs — wrap blocks not already tagged
-    .split(/\n{2,}/)
-    .map(block => {
-      block = block.trim();
-      if (!block) return '';
-      if (/^<(h[1-6]|ul|ol|hr|blockquote)/.test(block)) return block;
-      return `<p>${block.replace(/\n/g, ' ')}</p>`;
-    })
-    .join('\n\n');
+    .replace(/\*(?!\s)(.+?)\*/g, '<em>$1</em>')
+    .replace(/(^|[^\w])_(?!\s)(.+?)_(?!\w)/g, '$1<em>$2</em>')
+    .replace(/\n/g, ' ');
 
-  return html;
+  // Restore protected pieces
+  while (/\u0000\d+\u0000/.test(out)) {
+    out = out.replace(/\u0000(\d+)\u0000/g, (m, i) => saved[i]);
+  }
+  return out;
+}
+
+function mdToHtml(md) {
+  const html = [];
+  let para = [];
+  let list = null; // { tag, items }
+
+  const flushPara = () => {
+    if (para.length) html.push(`<p>${inlineMd(para.join('\n').trim())}</p>`);
+    para = [];
+  };
+  const flushList = () => {
+    if (list) {
+      const items = list.items.map(i => `<li>${inlineMd(i)}</li>`).join('\n');
+      html.push(`<${list.tag}>\n${items}\n</${list.tag}>`);
+    }
+    list = null;
+  };
+  const flush = () => { flushPara(); flushList(); };
+
+  for (const line of md.replace(/\r\n?/g, '\n').split('\n')) {
+    let m;
+    if (!line.trim()) { flushPara(); continue; }
+
+    if ((m = line.match(/^(#{1,3}) (.+)$/))) {
+      flush();
+      html.push(`<h${m[1].length}>${inlineMd(m[2])}</h${m[1].length}>`);
+    } else if (/^(---|\*\*\*)\s*$/.test(line)) {
+      flush();
+      html.push('<hr>');
+    } else if ((m = line.match(/^\s*([-*+]|\d+\.) +(.+)$/))) {
+      const tag = /\d/.test(m[1]) ? 'ol' : 'ul';
+      flushPara();
+      if (list && list.tag !== tag) flushList();
+      if (!list) list = { tag, items: [] };
+      list.items.push(m[2]);
+    } else if (list && /^\s+/.test(line)) {
+      list.items[list.items.length - 1] += '\n' + line.trim();
+    } else {
+      flushList();
+      para.push(line);
+    }
+  }
+  flush();
+
+  return html.join('\n\n');
 }
 
 // ─── Parse frontmatter ──────────────────────────────────────────────────────
@@ -160,6 +199,7 @@ function generatePostHtml(slug, meta, bodyHtml) {
     .post-content li { font-size: 16px; color: var(--gray-light); line-height: 1.75; margin-bottom: 8px; }
     .post-content strong { color: var(--white); font-weight: 600; }
     .post-content em { font-style: italic; }
+    .post-content img:not(.post-cover-image) { display: block; max-width: 100%; max-height: 600px; width: auto; height: auto; margin: 28px auto; border-radius: var(--radius); }
     .post-content code { background: var(--gray-border); padding: 2px 6px; border-radius: 4px; font-size: 14px; }
     .post-content a { color: var(--blue-light); }
     .post-content a:hover { color: var(--white); }
