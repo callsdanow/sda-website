@@ -23,6 +23,15 @@ const TODAY       = new Date().toISOString().slice(0, 10);
 
 function mdToHtml(md) {
   let html = md
+    .replace(/\r\n/g, '\n')
+    // CMS escapes: backslash at end of line = line break, "\[" = literal "["
+    .replace(/\\\n/g, '<br>\n')
+    .replace(/\\([\\`*_\[\]()#+\-.!])/g, (m, c) => `&#${c.charCodeAt(0)};`)
+    // "* item" bullets (written by the CMS) → "- item"
+    .replace(/^\* /gm, '- ')
+    // Images: ![alt](src) — must run before links
+    .replace(/!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)/g,
+      (m, alt, src) => `<img src="${src}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy">`)
     // Headings
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
@@ -169,6 +178,7 @@ function generatePostHtml(slug, meta, bodyHtml) {
     .post-content strong { color: var(--white); font-weight: 600; }
     .post-content em { font-style: italic; }
     .post-content code { background: var(--gray-border); padding: 2px 6px; border-radius: 4px; font-size: 14px; }
+    .post-content img { display: block; max-width: 100%; height: auto; margin: 24px auto; border-radius: var(--radius); }
     .post-content a { color: var(--blue-light); }
     .post-content a:hover { color: var(--white); }
     .post-content hr { border: none; border-top: 1px solid var(--gray-border); margin: 36px 0; }
