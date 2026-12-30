@@ -514,3 +514,7 @@ footer ul a:hover { color: var(--white); }
 @media (prefers-reduced-motion: reduce) {
   *, .nav-logo .logo-dot, .hero-badge .live-dot { animation: none !important; }
 }
+
+@media (max-width: 640px) {
+  .also-serving { grid-template-columns: 1fr !important; gap: 40px !important; }
+}

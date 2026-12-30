@@ -46,7 +46,7 @@ function getFooter(basePath) {
         <img src="${basePath}images/logo.png" alt="SDA Integrations" class="logo-img" style="height:32px;margin-bottom:14px;">
         <p>Professional low-voltage systems integration in Los Angeles. CCTV, access control, and structured cabling for commercial and residential clients.</p>
         <div style="margin-top:16px;">
-          <span class="footer-badge">🔒 Licensed · Insured · C-7 CSLB</span>
+          <span class="footer-badge">🔒 Licensed · Insured · C-7 CSLB# 1158136</span>
         </div>
       </div>
       <div>
@@ -90,3 +90,9 @@ function getFooter(basePath) {
 function toggleMenu() {
   document.getElementById('navLinks').classList.toggle('open');
 }
+
+// Analytics: count taps on phone links (including nav/footer added by script)
+document.addEventListener('click', function (e) {
+  const link = e.target.closest('a[href^="tel:"]');
+  if (link && typeof gtag === 'function') gtag('event', 'phone_click');
+});

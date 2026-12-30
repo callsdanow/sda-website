@@ -54,7 +54,7 @@
         "name": "How much does CCTV installation cost in Los Angeles?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Commercial security camera installation in Los Angeles starts around $1,500–$2,500 for a 4–8 camera system. Larger commercial properties with 16–32+ cameras typically run $4,000–$12,000+. SDA Integrations provides a detailed written quote after a free on-site assessment."
+          "text": "Commercial security camera installation in Los Angeles starts around $1,500–$2,500 for a 4–8 camera system. Larger commercial systems with 16 or more cameras start at $10,000+. SDA Integrations provides a detailed written quote after a free on-site assessment."
         }
       },
       {
@@ -263,7 +263,7 @@
           How much does CCTV installation cost in Los Angeles?
           <span style="color:var(--blue-light);font-size:20px;">+</span>
         </summary>
-        <p style="font-size:14px;color:var(--gray-light);line-height:1.7;margin-top:14px;">Pricing depends on the number of cameras, cable runs, recording system, and property type. A basic 4-camera residential system starts around $800–$1,200 installed. Commercial systems with 8–16 cameras typically run $2,500–$6,000+. We provide a detailed written quote after a free site assessment.</p>
+        <p style="font-size:14px;color:var(--gray-light);line-height:1.7;margin-top:14px;">Commercial security camera installation in Los Angeles starts around $1,500–$2,500 for a 4–8 camera system. Larger commercial systems with 16 or more cameras start at $10,000+. Pricing depends on camera type, cable runs, and recording system. We provide a detailed written quote after a free site assessment.</p>
       </details>
 
       <details style="border-top:1px solid var(--gray-border);padding:20px 0;cursor:pointer;">
@@ -333,6 +333,7 @@
     })
     .then(response => {
       if (!response.ok) throw new Error('Network response was not ok');
+      if (typeof gtag === 'function') gtag('event', 'generate_lead');
       form.style.display = 'none';
       document.getElementById('success-msg').style.display = 'block';
       window.scrollTo({ top: document.getElementById('success-msg').offsetTop - 100, behavior: 'smooth' });
