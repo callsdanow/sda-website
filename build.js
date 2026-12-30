@@ -84,6 +84,8 @@ function parseFrontmatter(raw) {
           (val.startsWith("'") && val.endsWith("'"))) {
         val = val.slice(1, -1);
       }
+      // CMS saves date with time (2026-12-29T10:00:00.000-08:00): keep YYYY-MM-DD
+      if (m[1] === 'date' && /^\d{4}-\d{2}-\d{2}/.test(val)) val = val.slice(0, 10);
       meta[m[1]] = val;
     }
   });
