@@ -11,7 +11,7 @@ function getNav(activePage, basePath) {
     { href: 'blog', label: 'Blog', id: 'blog', root: true },
   ];
   // Build correct relative hrefs depending on where the page lives
-  const pagesPrefix = basePath === '' ? 'pages/' : '';
+  const pagesPrefix = '/pages/'; // from site root, so it works on any page
   const homeHref = basePath === '' ? './' : '../';
 
   return `
@@ -37,7 +37,7 @@ function getNav(activePage, basePath) {
 
 function getFooter(basePath) {
   basePath = basePath || '';
-  const pagesPrefix = basePath === '' ? 'pages/' : '';
+  const pagesPrefix = '/pages/'; // from site root, so it works on any page
 
   return `
   <footer>
